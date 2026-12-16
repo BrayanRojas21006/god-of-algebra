@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>God of Algebra — The Rise of Algebra</title>
+<style>
+:root{--bg:#0b1018;--panel:#151e2a;--panel2:#202c3b;--gold:#d6a84f;--ice:#66c8ef;--red:#b94b43;--text:#f2eee6;--muted:#aeb8c5;--green:#68c58a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#253448 0,#101824 38%,#080c12 100%);color:var(--text);font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:22px}.hero{text-align:center;padding:26px 12px 20px;border-bottom:1px solid #465365}
+.kicker{letter-spacing:5px;color:var(--gold);font:12px Arial;text-transform:uppercase}
+h1{font-size:clamp(34px,7vw,68px);line-height:1;margin:12px 0 5px;text-shadow:0 3px 20px #000}
+h1 span{color:#d7b36b}.subtitle{letter-spacing:4px;color:#c8d3df;font:14px Arial}.tag{color:var(--muted);font-style:italic;margin-top:12px}
+.panel{background:linear-gradient(145deg,#1b2735,#111923);border:1px solid #455366;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 14px 35px #0005}
+h2{color:var(--gold);margin:0 0 14px;font-size:23px}h3{margin:0 0 8px;color:#e6d5ae}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.char{border:1px solid #46576b;background:#101923;border-radius:12px;padding:14px;cursor:pointer;transition:.15s}
+.char:hover,.char.selected{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 0 0 2px #d6a84f33}
+.symbol{font-size:30px}.char p,.small{color:var(--muted);font:13px/1.5 Arial;margin:6px 0}
+button,select{background:#26384c;color:var(--text);border:1px solid #64768b;padding:11px 15px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:hover{background:#38516d}button.primary{background:#805d25;border-color:#d6a84f}button:disabled{opacity:.4;cursor:not-allowed}
+input{background:#101923;border:1px solid #53657a;border-radius:7px;color:white;padding:10px;width:100%}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none!important}.playercards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.pcard{background:#111a25;border:1px solid #405166;border-radius:10px;padding:12px}.pcard.active{border:2px solid var(--gold);box-shadow:0 0 14px #d6a84f33}
+.stat{font:12px Arial;color:var(--muted);display:flex;justify-content:space-between;margin:7px 0 3px}
+.bar{height:8px;background:#303c4b;border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--green);width:100%}.mana{background:var(--ice)}
+.question{font-size:clamp(21px,4vw,30px);text-align:center;padding:20px 5px;color:#fff}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.answers button{font-size:17px;padding:15px}
+.log{max-height:180px;overflow:auto;font:13px/1.55 Arial;color:#c1ccd8;background:#0b121b;padding:12px;border-radius:8px}
+.pill{display:inline-block;border:1px solid #68798c;border-radius:30px;padding:5px 10px;color:#d8c08d;font:11px Arial;letter-spacing:1px}
+.notice{color:#d5c39e;font:13px/1.5 Arial}.center{text-align:center}
+footer{text-align:center;color:#7f8b99;font:11px Arial;padding:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="kicker">El despertar del álgebra</div>
+ <h1>GOD OF <span>ALGEBRA</span></h1>
+ <div class="subtitle">THE RISE OF ALGEBRA</div>
+ <div class="tag">«El conocimiento será tu arma. El álgebra, tu poder.»</div>
+</header>
+
+<section id="setup" class="panel">
+ <h2>1. Convoca a los guerreros</h2>
+ <p class="notice">Partida local para cuatro jugadores. Cada participante elige un personaje y escribe su nombre. Jueguen por turnos en el mismo dispositivo.</p>
+ <div id="playersSetup" class="grid"></div>
+ <div class="row" style="margin-top:16px"><button class="primary" id="startBtn" disabled>Comenzar la batalla</button><span class="small">Cada guerrero inicia con 100 HP y 50 MP.</span></div>
+</section>
+
+<section id="game" class="hidden">
+ <div class="panel">
+  <div class="row"><div><span class="pill" id="roundPill">RONDA 1</span><h2 id="turnTitle" style="margin-top:10px">Turno de Algekratos</h2></div><div class="center"><div class="small">DOMINIO ACTUAL</div><strong id="domainName">Runas del conocimiento</strong></div></div>
+  <div id="playerCards" class="playercards"></div>
+ </div>
+ <div class="panel">
+  <h2>2. Elige tu acción</h2>
+  <div class="grid">
+   <button data-action="attack">⚔️ Ataque básico <small>20 de daño · 0 MP</small></button>
+   <button data-action="special">🔥 Ataque especial <small>35 de daño · 15 MP</small></button>
+   <button data-action="defend">🛡️ Defensa <small>Reduce 15 del próximo daño · 10 MP</small></button>
+   <button data-action="heal">💚 Recuperación <small>Recupera 10 HP · 0 MP</small></button>
+  </div>
+  <div id="targetBox" class="row hidden" style="margin-top:14px"><label for="targetSelect">Objetivo:</label><select id="targetSelect"></select></div>
+ </div>
+ <div id="challenge" class="panel hidden">
+  <div class="row"><span class="pill" id="categoryPill">CATEGORÍA</span><span class="pill" id="difficultyPill">DESAFÍO</span></div>
+  <div class="question" id="questionText"></div>
+  <div id="answerArea" class="answers"></div>
+  <p class="small center" id="feedback"></p>
+ </div>
+ <div class="panel">
+  <h2>Crónica de batalla</h2><div id="log" class="log">Los guerreros esperan la primera orden...</div>
+ </div>
+ <div class="center"><button id="restartBtn">Reiniciar partida</button></div>
+</section>
+
+<section id="end" class="panel hidden center">
+ <div class="kicker">La batalla ha terminado</div><h2 id="winnerTitle"></h2><p id="winnerText"></p>
+ <button class="primary" id="againBtn">Jugar otra vez</button>
+</section>
+<footer>GOD OF ALGEBRA · Prototipo didáctico · Responde, combate y conquista los seis dominios.</footer>
+</div>
+<script>
+const characters=[
+ {id:'algekratos',name:'Algekratos',title:'Guerrero del Álgebra',symbol:'🪓',power:'Una vez por partida, recupera 10 HP después de una respuesta correcta.'},
+ {id:'thorak',name:'Thorak',title:'Guerrero del Fuego',symbol:'🔥',power:'Una vez por partida, su ataque causa 10 puntos de daño adicional.'},
+ {id:'freya',name:'Freya',title:'Guardiana del Hielo',symbol:'❄️',power:'Una vez por partida, reduce en 10 el daño de un ataque recibido.'},
+ {id:'valkyra',name:'Valkyra',title:'Guerrera del Trueno',symbol:'⚡',power:'Una vez por partida, puede repetir una pregunta fallida.'}
+];
+const domains=['Runas del conocimiento','Esencias algebraicas','Fuego de la suma','Hielo de la resta','Tormenta de la multiplicación','Vacío de la división'];
+const questions=[
+ {c:0,q:'En 5x² + 3x − 7, ¿cuál es el coeficiente de x²?',a:['5','2','−7'],k:0,e:'El coeficiente numérico de x² es 5.'},
+ {c:0,q:'En 4a³, ¿qué representa el número 3?',a:['Coeficiente','Exponente','Variable'],k:1,e:'El 3 indica la potencia a la que está elevada la variable a.'},
+ {c:0,q:'¿Cuántos términos tiene 2x² + 5x − 8?',a:['2','3','4'],k:1,e:'Tiene tres términos: 2x², 5x y −8.'},
+ {c:1,q:'¿Cómo se clasifica 7x²?',a:['Monomio','Binomio','Trinomio'],k:0,e:'Tiene un solo término: es un monomio.'},
+ {c:1,q:'¿Cómo se clasifica x + 4?',a:['Monomio','Binomio','Trinomio'],k:1,e:'Tiene dos términos: es un binomio.'},
+ {c:1,q:'¿Cómo se clasifica x² + 3x + 2?',a:['Binomio','Trinomio','Monomio'],k:1,e:'Tiene tres términos: es un trinomio.'},
+ {c:2,q:'Resuelve: (3x + 2) + (4x + 5)',a:['7x + 7','7x + 3','12x + 10'],k:0,e:'Se suman términos semejantes: 3x+4x=7x y 2+5=7.'},
+ {c:2,q:'Resuelve: 5a + 2a − 3a',a:['10a','4a','4a²'],k:1,e:'5a+2a−3a = 4a.'},
+ {c:3,q:'Resuelve: (5x + 8) − (2x + 3)',a:['3x + 5','3x + 11','7x + 5'],k:0,e:'Se cambia el signo al segundo paréntesis: 5x+8−2x−3=3x+5.'},
+ {c:3,q:'Resuelve: (7a² + 4a) − (3a² + a)',a:['10a² + 5a','4a² + 3a','4a² + 5a'],k:1,e:'7a²−3a²=4a² y 4a−a=3a.'},
+ {c:4,q:'Resuelve: 3x(2x + 4)',a:['6x + 12','6x² + 12x','5x² + 12'],k:1,e:'Se distribuye 3x: 3x·2x=6x² y 3x·4=12x.'},
+ {c:4,q:'Resuelve: (x + 2)(x + 3)',a:['x² + 5x + 6','x² + 6','x² + 5'],k:0,e:'Multiplica cada término: x²+3x+2x+6=x²+5x+6.'},
+ {c:5,q:'Resuelve: 12x³ ÷ 3x',a:['4x²','4x³','9x²'],k:0,e:'12÷3=4 y x³÷x=x².'},
+ {c:5,q:'Resuelve: (6x² + 12x) ÷ 3x',a:['2x + 4','2x² + 4x','3x + 9'],k:0,e:'Divide cada término entre 3x: 6x²/3x=2x y 12x/3x=4.'}
+];
+let players=[],turn=0,round=1,used=[],currentAction=null,currentQ=null,locked=false,finished=false;
+const $=id=>document.getElementById(id);
+function setup(){
+ const root=$('playersSetup');root.innerHTML='';
+ characters.forEach((ch,i)=>{
+  const d=document.createElement('div');d.className='char selected';d.innerHTML=`<div class="symbol">${ch.symbol}</div><h3>${ch.name}</h3><p>${ch.title}</p><p>${ch.power}</p><label class="small">Nombre del jugador</label><input id="name${i}" value="Jugador ${i+1}" maxlength="18">`;
+  root.appendChild(d);
+ });
+ $('startBtn').disabled=false;
+}
+function start(){
+ players=characters.map((ch,i)=>({ ...ch,player:$('name'+i).value.trim()||'Jugador '+(i+1),hp:100,mp:50,xp:0,usedPower:false,defending:false,alive:true}));
+ turn=0;round=1;used=[];finished=false;
+ $('setup').classList.add('hidden');$('end').classList.add('hidden');$('game').classList.remove('hidden');$('log').innerHTML='La profecía ha comenzado. Los cuatro guerreros entran en combate.';
+ render();nextTurn();
+}
+function render(){
+ $('playerCards').innerHTML=players.map((p,i)=>`<div class="pcard ${i===turn&&!finished?'active':''}"><div><strong>${p.symbol} ${p.player}</strong> <span class="small">(${p.name})</span></div><div class="stat"><span>Vida</span><b>${p.hp}/100</b></div><div class="bar"><div class="fill" style="width:${p.hp}%;background:${p.hp<30?'#c75a50':'#68c58a'}"></div></div><div class="stat"><span>Energía</span><b>${p.mp}/50</b></div><div class="bar"><div class="fill mana" style="width:${p.mp*2}%"></div></div><div class="stat"><span>Experiencia</span><b>${p.xp} XP</b></div></div>`).join('');
+}
+function nextTurn(){
+ if(finished)return;
+ let alive=players.filter(p=>p.alive);
+ if(alive.length<=1){endGame(alive[0]);return}
+ let tries=0;
+ while(!players[turn].alive&&tries<players.length){turn=(turn+1)%players.length;tries++}
+ if(turn===0&&round>1){} else if(turn===0){} 
+ $('roundPill').textContent='RONDA '+round;
+ $('turnTitle').textContent='Turno de '+players[turn].player+' · '+players[turn].name;
+ $('domainName').textContent=domains[(round-1)%6];
+ $('challenge').classList.add('hidden');$('targetBox').classList.add('hidden');$('feedback').textContent='';
+ document.querySelectorAll('[data-action]').forEach(b=>b.disabled=false);
+ render();
+}
+function chooseAction(action){
+ if(locked||finished)return;
+ const p=players[turn];
+ if(action==='special'&&p.mp<15){alert('No tienes suficiente energía.');return}
+ if(action==='defend'&&p.mp<10){alert('No tienes suficiente energía.');return}
+ if(action==='attack'||action==='special'){
+  const targets=players.map((x,i)=>({...x,i})).filter(x=>x.alive&&x.i!==turn);
+  if(!targets.length)return;
+  $('targetSelect').innerHTML=targets.map(t=>`<option value="${t.i}">${t.player} — ${t.hp} HP</option>`).join('');
+  $('targetBox').classList.remove('hidden');
+ }else $('targetBox').classList.add('hidden');
+ currentAction=action;
+ const cat=(round-1)%6;
+ let pool=questions.map((q,i)=>({...q,index:i})).filter(q=>q.c===cat&&!used.includes(q.index));
+ if(!pool.length){used=used.filter(i=>questions[i].c!==cat);pool=questions.map((q,i)=>({...q,index:i})).filter(q=>q.c===cat)}
+ currentQ=pool[Math.floor(Math.random()*pool.length)];used.push(currentQ.index);
+ $('categoryPill').textContent=domains[currentQ.c].toUpperCase();
+ $('difficultyPill').textContent=action==='special'?'DESAFÍO DE PODER':'DESAFÍO';
+ $('questionText').textContent=currentQ.q;
+ $('answerArea').innerHTML=currentQ.a.map((a,i)=>`<button onclick="answer(${i})">${a}</button>`).join('');
+ $('challenge').classList.remove('hidden');
+ document.querySelectorAll('[data-action]').forEach(b=>b.disabled=true);
+ locked=true;
+}
+function answer(n){
+ if(!locked)return;
+ const p=players[turn],correct=n===currentQ.k;
+ $('answerArea').querySelectorAll('button').forEach((b,i)=>{b.disabled=true;if(i===currentQ.k)b.style.borderColor='#68c58a';if(i===n&&!correct)b.style.borderColor='#c75a50'});
+ if(correct){
+  p.xp+=10;
+  $('feedback').innerHTML='¡Correcto! '+currentQ.e;
+  if(p.id==='algekratos'&&!p.usedPower){p.hp=Math.min(100,p.hp+10);p.usedPower=true;$('feedback').innerHTML+=' Algekratos activa su poder y recupera 10 HP.'}
+  applyAction(p);
+ }else{
+  if(p.id==='valkyra'&&!p.usedPower){
+   p.usedPower=true;
+   $('feedback').innerHTML='La tormenta te concede una segunda oportunidad. Valkyra puede repetir esta pregunta una vez.';
+   $('answerArea').innerHTML='<button class="primary" onclick="retryValkyra()">⚡ Reintentar pregunta</button>';
+   return;
+  }
+  $('feedback').innerHTML='Respuesta incorrecta. '+currentQ.e+' Pierdes el turno y recibes 10 puntos de daño.';
+  damage(p,10);
+  log(p.player+' falló un desafío y recibió 10 de daño.');
+ }
+ render();
+ setTimeout(()=>{if(p.hp<=0){p.alive=false;log(p.player+' ha sido eliminado.')}finishTurn()},1800);
+}
+function retryValkyra(){
+ $('answerArea').innerHTML=currentQ.a.map((a,i)=>`<button onclick="answer(${i})">${a}</button>`).join('');
+ $('feedback').textContent='Segunda oportunidad: elige tu respuesta.';
+}
+function applyAction(p){
+ if(currentAction==='attack'||currentAction==='special'){
+  const target=players[Number($('targetSelect').value)];
+  let dmg=currentAction==='attack'?20:35;
+  if(currentAction==='special')p.mp-=15;
+  if(p.id==='thorak'&&!p.usedPower){dmg+=10;p.usedPower=true}
+  let actual=dmg;
+  if(target.defending){actual=Math.max(0,dmg-15);target.defending=false}
+  target.hp=Math.max(0,target.hp-actual);
+  log(p.player+' golpeó a '+target.player+' y causó '+actual+' de daño.');
+  if(target.hp===0){target.alive=false;log(target.player+' ha sido eliminado.')}
+ }else if(currentAction==='defend'){
+  p.mp-=10;p.defending=true;log(p.player+' adoptó una postura defensiva. El próximo daño se reducirá en 15.');
+ }else if(currentAction==='heal'){
+  p.hp=Math.min(100,p.hp+10);log(p.player+' recuperó 10 puntos de vida.');
+ }
+}
+function damage(p,n){
+ let d=n;
+ if(p.defending){d=Math.max(0,n-15);p.defending=false}
+ if(p.id==='freya'&&!p.usedPower){d=Math.max(0,d-10);p.usedPower=true}
+ p.hp=Math.max(0,p.hp-d);
+}
+function log(s){$('log').innerHTML+=`<br>• ${s}`;$('log').scrollTop=$('log').scrollHeight}
+function finishTurn(){
+ locked=false;
+ if(players.filter(p=>p.alive).length<=1){endGame(players.find(p=>p.alive));return}
+ turn++;
+ if(turn>=players.length){turn=0;round++}
+ nextTurn();
+}
+function endGame(winner){
+ finished=true;$('game').classList.add('hidden');$('end').classList.remove('hidden');
+ if(winner){$('winnerTitle').textContent='🏆 '+winner.player+' es el Guardián del Álgebra';$('winnerText').textContent=winner.name+' ha conquistado el campo de batalla con '+winner.hp+' puntos de vida y '+winner.xp+' XP.'}
+ else{$('winnerTitle').textContent='La batalla ha terminado';$('winnerText').textContent='No quedan guerreros en pie.'}
+}
+$('startBtn').addEventListener('click',start);
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>chooseAction(b.dataset.action)));
+$('restartBtn').addEventListener('click',()=>location.reload());
+$('againBtn').addEventListener('click',()=>location.reload());
+setup();
+</script>
+</body>
+</html>
